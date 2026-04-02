@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, UsePipes, ValidationPipe } from '@nestjs/common';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { TaskService } from './task.service';
@@ -22,6 +22,7 @@ export class TaskController {
 
     @HttpCode(201)
     @Post()
+    @UsePipes(ValidationPipe)
     async createOne(@Body() body: CreateTaskDto) {
         const data = await this.taskService.createOne(body)
         return data
@@ -29,6 +30,7 @@ export class TaskController {
 
     @HttpCode(200)
     @Put(':id')
+    @UsePipes(ValidationPipe)
     async updateOne(@Param('id') id: string, @Body() body: UpdateTaskDto) {
         const data = await this.taskService.updateOne(id, body)
         return data
