@@ -1,19 +1,18 @@
 import { Injectable } from '@nestjs/common';
-import { TaskDto } from './dto/task.dto';
+import { InjectModel } from '@nestjs/mongoose';
+import { Task, TaskDocument } from './schema/task.schema';
+import { Model, Types } from 'mongoose';
 
 @Injectable()
 export class TaskService {
-    tasks: TaskDto[];
-    constructor() {
-        this.tasks = []
-    }
+    constructor(@InjectModel(Task.name) private taskModel: Model<TaskDocument>) { }
 
     async getAll() {
-        return this.tasks
+        return this.taskModel.find()
     }
 
     async getOne(id: string) {
-        const task = this.tasks.find(i => i.id === id)
+        const task = this.taskModel.findById(id)
         if (!task) {
             return "Task not found"
         }
@@ -21,25 +20,14 @@ export class TaskService {
     }
 
     async createOne(body) {
-        const newTask = {
-            id: new Date().getTime().toString(),
-            ...body
-        }
-        this.tasks.push(newTask)
-        return newTask
+        return await this.taskModel.create(body)
     }
 
     async updateOne(id, body) {
-        const index = this.tasks.findIndex(i => i.id === id)
-        if (index === -1) {
-            return "Task not found"
-        }
-        this.tasks[index] = { ...this.tasks[index], ...body }
-        return this.tasks[index]
+        return await this.taskModel.findByIdAndUpdate(id, body, { new: true })
     }
 
     async deleteOne(id) {
-        this.tasks = this.tasks.filter(i => i.id !== id)
-        return this.tasks
+        return await this.taskModel.findByIdAndDelete(id)
     }
 }
