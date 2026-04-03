@@ -1,7 +1,8 @@
-import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, UsePipes, ValidationPipe } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, Param, Post, Put, Req, UseGuards, UsePipes, ValidationPipe } from '@nestjs/common';
 import { CreateTaskDto } from './dto/create-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { TaskService } from './task.service';
+import { AuthGuard } from '@nestjs/passport';
 
 @Controller('task')
 export class TaskController {
@@ -9,36 +10,46 @@ export class TaskController {
 
     @HttpCode(200)
     @Get()
-    async getAll() {
-        return this.taskService.getAll()
+    @UseGuards(AuthGuard('jwt'))
+    async getAll(@Req() req) {
+        const { userId } = req.user
+        return this.taskService.getAll(userId)
     }
 
     @HttpCode(200)
     @Get(':id')
-    async getOne(@Param('id') id: string) {
-        const data = await this.taskService.getOne(id)
+    @UseGuards(AuthGuard('jwt'))
+    async getOne(@Param('id') id: string, @Req() req) {
+        const { userId } = req.user
+        const data = await this.taskService.getOne(userId, id)
         return data
     }
 
     @HttpCode(201)
     @Post()
+    @UseGuards(AuthGuard('jwt'))
     @UsePipes(ValidationPipe)
-    async createOne(@Body() body: CreateTaskDto) {
-        const data = await this.taskService.createOne(body)
+    async createOne(@Body() body: CreateTaskDto, @Req() req) {
+        const { userId } = req.user
+        const data = await this.taskService.createOne(userId, body)
         return data
     }
 
     @HttpCode(200)
     @Put(':id')
+    @UseGuards(AuthGuard('jwt'))
     @UsePipes(ValidationPipe)
-    async updateOne(@Param('id') id: string, @Body() body: UpdateTaskDto) {
-        const data = await this.taskService.updateOne(id, body)
+    async updateOne(@Param('id') id: string, @Body() body: UpdateTaskDto, @Req() req) {
+        const { userId } = req.user
+        const data = await this.taskService.updateOne(userId, id, body)
         return data
     }
 
     @HttpCode(200)
     @Delete(':id')
-    async deleteOne(@Param('id') id: string) {
-        return this.taskService.deleteOne(id)
+    @UseGuards(AuthGuard('jwt'))
+    async deleteOne(@Param('id') id: string, @Req() req) {
+        const { userId } = req.user
+        return this.taskService.deleteOne(userId, id)
     }
 }
